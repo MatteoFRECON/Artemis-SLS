@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Artemis / SLS — supply chain 3D</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/3d-force-graph@1.80.3/dist/3d-force-graph.min.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "three-spritetext": "https://cdn.jsdelivr.net/npm/three-spritetext@1.10.0/dist/three-spritetext.mjs"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="graph"></div>
+
+  <aside id="left" class="panel">
+    <h1 data-i18n="title"></h1>
+    <p class="sub" data-i18n="subtitle"></p>
+
+    <section>
+      <div class="period">
+        <span data-i18n="period"></span>
+        <strong id="fy-label"></strong>
+      </div>
+      <div class="range2">
+        <input type="range" id="fy0" step="1">
+        <input type="range" id="fy1" step="1">
+      </div>
+      <div class="total"><span data-i18n="periodTotal"></span> <strong id="total"></strong></div>
+      <div class="muted small" id="counts"></div>
+    </section>
+
+    <section>
+      <label class="search">
+        <input type="search" id="search" list="names" autocomplete="off" data-i18n-ph="searchPh">
+        <datalist id="names"></datalist>
+      </label>
+    </section>
+
+    <section>
+      <div class="row-head">
+        <h2 data-i18n="components"></h2>
+        <span>
+          <button type="button" id="all" data-i18n="all"></button>
+          <button type="button" id="none" data-i18n="none"></button>
+        </span>
+      </div>
+      <ul id="comps"></ul>
+    </section>
+
+    <section>
+      <h2 data-i18n="size"></h2>
+      <label class="radio"><input type="radio" name="size" value="amount" checked> <span data-i18n="sizeAmount"></span></label>
+      <label class="radio"><input type="radio" name="size" value="uniform"> <span data-i18n="sizeUniform"></span></label>
+    </section>
+
+    <p class="muted small" data-i18n="warning"></p>
+  </aside>
+
+  <aside id="detail" class="panel" hidden>
+    <button type="button" id="close" class="close" aria-label="×">×</button>
+    <div id="detail-body"></div>
+  </aside>
+
+  <div id="loading" data-i18n="loading"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
