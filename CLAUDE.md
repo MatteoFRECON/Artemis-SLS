@@ -7,3 +7,4 @@
 - Tous les textes de l'interface passent par i18n.js (FR par défaut, EN).
 - Tester en local avec : python -m http.server 8000 -d docs
 - Tests : python -m unittest discover -s scripts -v
+- Après une modif de app.js / i18n.js / style.css : incrémenter le `?v=N` (index.html et import de i18n.js dans app.js), sinon le cache de GitHub Pages sert l'ancienne version.

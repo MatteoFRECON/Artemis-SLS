@@ -1,7 +1,7 @@
 // Graphe 3D de la supply chain Artemis / SLS.
 // Données : data/artemis.json (produit par scripts/build_data.py).
 import SpriteText from "three-spritetext";
-import { t, compName, fmtMoney, fmtInt, fmtDate, applyStatic, getLang, setLang } from "./i18n.js";
+import { t, compName, fmtMoney, fmtInt, fmtDate, applyStatic, getLang, setLang } from "./i18n.js?v=7";
 
 const N_LABELS = 20;        // contractants avec une étiquette permanente
 const N_CONTRACTS = 6;      // contrats listés dans le panneau
