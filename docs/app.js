@@ -1,7 +1,7 @@
 // Graphe 3D de la supply chain Artemis / SLS.
 // Données : data/artemis.json (produit par scripts/build_data.py).
 import SpriteText from "three-spritetext";
-import { t, compName, fmtMoney, applyStatic } from "./i18n.js";
+import { t, compName, fmtMoney, fmtInt, fmtDate, applyStatic, getLang, setLang } from "./i18n.js";
 
 const N_LABELS = 20;        // contractants avec une étiquette permanente
 const N_CONTRACTS = 6;      // contrats listés dans le panneau
@@ -293,12 +293,31 @@ function buildSidebar() {
   });
 
   $("#close").onclick = clearSelection;
+
+  // FR / EN : textes statiques, noms des nœuds, étiquettes 3D, panneaux
+  $("#lang").onclick = () => {
+    setLang(getLang() === "fr" ? "en" : "fr");
+    applyLang();
+    rebuild();
+  };
+
+  // repli du panneau (utile sur mobile)
+  $("#fold").onclick = () => {
+    const folded = $("#left").classList.toggle("folded");
+    $("#fold").setAttribute("aria-expanded", String(!folded));
+  };
+  if (matchMedia("(max-width: 760px)").matches) $("#fold").click();
+}
+
+function applyLang() {
+  applyStatic();
+  $("#gen-date").textContent = fmtDate(S.data.meta.generated);
 }
 
 function updateSidebar() {
   $("#total").textContent = fmtMoney(S.ctrTotal);
   const nCtr = S.graph.nodes.filter((n) => n.type === "ctr").length;
-  $("#counts").textContent = t("counts", { n: nCtr.toLocaleString(), l: S.graph.links.length.toLocaleString() });
+  $("#counts").textContent = t("counts", { n: fmtInt(nCtr), l: fmtInt(S.graph.links.length) });
   for (const li of $("#comps").children) {
     const c = S.compById[li.dataset.comp];
     const on = S.active.has(c.id);
@@ -348,7 +367,7 @@ function showDetail(n) {
       .sort((a, b) => b.sum - a.sum)
       .slice(0, N_CONTRACTS);
     html = `<h3>${esc(n.name)}</h3>
-      <div class="kv">${ctr.state ? `${t("state")} : ${esc(ctr.state)} · ` : ""}FY${S.fy0}–FY${S.fy1}</div>
+      <div class="kv">${ctr.state ? `${esc(t("stateLbl", { s: ctr.state }))} · ` : ""}FY${S.fy0}–FY${S.fy1}</div>
       <div class="big">${fmtMoney(total)} <span class="muted small">${t("engaged")}</span></div>
       <h2>${t("byComponent")}</h2>
       ${bars(all.map(([c, v]) => ({ label: compName(S.compById[c]), value: v, color: S.compById[c].color })))}
@@ -371,7 +390,7 @@ function showDetail(n) {
       .sort((a, b) => b.value - a.value);
     clickable = top.slice(0, N_COMP_TOP).map((x) => x.node);
     html = `<h3><span class="dot" style="background:${n.color}"></span>${esc(n.name)}</h3>
-      <div class="kv">${t("contractorsN", { n: top.length })} · FY${S.fy0}–FY${S.fy1}</div>
+      <div class="kv">${t("contractorsN", { n: fmtInt(top.length) })} · FY${S.fy0}–FY${S.fy1}</div>
       <div class="big">${fmtMoney(n.total)} <span class="muted small">${t("engaged")}</span></div>
       <h2>${t("topContractors")}</h2>
       ${bars(top.slice(0, N_COMP_TOP).map((x) => ({ label: x.node.name, value: x.value, color: n.color })), true)}`;
@@ -415,6 +434,7 @@ async function main() {
 
   initGraph();
   buildSidebar();
+  applyLang();
   rebuild();
   $("#loading").remove();
   window.__artemis = { S, Graph }; // débogage

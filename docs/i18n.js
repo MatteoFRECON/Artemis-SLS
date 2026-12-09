@@ -29,6 +29,24 @@ export const DICT = {
     seeUsaspending: "Rechercher ce contrat sur USAspending",
     clickHint: "Cliquez sur un nœud pour le détail.",
     contractorsN: "{n} contractants",
+    langSwitch: "EN",
+    langTitle: "Switch to English",
+    fold: "Replier / déplier le panneau",
+    close: "Fermer",
+    fyStart: "Année fiscale de début",
+    fyEnd: "Année fiscale de fin",
+    stateLbl: "État : {s}",
+    info: "Légende, sources et méthode",
+    legend: "Légende",
+    lgRoot: "Programme Artemis / SLS (centre)",
+    lgComp: "Composant de la fusée — couleur = composant",
+    lgCtr: "Contractant — couleur = son plus gros composant, taille ∝ √montant",
+    lgLink: "Lien contractant → composant, épaisseur ∝ montant",
+    howto: "Glisser pour tourner, molette pour zoomer, clic droit pour déplacer. Cliquer sur un nœud pour le détail, dans le vide pour fermer.",
+    sources: "Sources",
+    via: "via",
+    generated: "Données générées le",
+    code: "Code source et méthode sur GitHub",
   },
   en: {
     title: "Artemis / SLS — supply chain",
@@ -58,6 +76,24 @@ export const DICT = {
     seeUsaspending: "Search this contract on USAspending",
     clickHint: "Click a node for details.",
     contractorsN: "{n} contractors",
+    langSwitch: "FR",
+    langTitle: "Passer en français",
+    fold: "Collapse / expand the panel",
+    close: "Close",
+    fyStart: "Start fiscal year",
+    fyEnd: "End fiscal year",
+    stateLbl: "State: {s}",
+    info: "Legend, sources & method",
+    legend: "Legend",
+    lgRoot: "Artemis / SLS program (center)",
+    lgComp: "Rocket component — colour = component",
+    lgCtr: "Contractor — colour = its largest component, size ∝ √amount",
+    lgLink: "Contractor → component link, width ∝ amount",
+    howto: "Drag to rotate, scroll to zoom, right-drag to pan. Click a node for details, click empty space to close.",
+    sources: "Sources",
+    via: "via",
+    generated: "Data generated on",
+    code: "Source code & method on GitHub",
   },
 };
 
@@ -80,13 +116,22 @@ export function t(key, vars = {}) {
   return s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
 }
 
+/** Locale Intl de la langue courante. */
+export const locale = () => (lang === "fr" ? "fr-FR" : "en-US");
+
+/** Nombre entier avec séparateurs selon la langue. */
+export const fmtInt = (n) => n.toLocaleString(locale());
+
+/** Date ISO (AAAA-MM-JJ) -> date longue. */
+export const fmtDate = (iso) => new Date(iso + "T12:00:00").toLocaleDateString(locale(), { year: "numeric", month: "long", day: "numeric" });
+
 /** Nom d'un composant dans la langue courante. */
 export const compName = (c) => c[lang] || c.fr;
 
 /** Montant en $ -> « 1,2 Md$ » / « $1.2B ». */
 export function fmtMoney(v) {
   const fr = lang === "fr";
-  const loc = fr ? "fr-FR" : "en-US";
+  const loc = locale();
   const a = Math.abs(v);
   let n, unit;
   if (a >= 1e9) { n = v / 1e9; unit = fr ? " Md$" : "B"; }
@@ -102,6 +147,8 @@ export function fmtMoney(v) {
 export function applyStatic(root = document) {
   root.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
   root.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+  root.querySelectorAll("[data-i18n-title]").forEach((el) => { el.title = t(el.dataset.i18nTitle); });
+  root.querySelectorAll("[data-i18n-aria]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
   document.title = t("title");
   document.documentElement.lang = lang;
 }

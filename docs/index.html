@@ -4,7 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Artemis / SLS — supply chain 3D</title>
+  <meta name="description" content="Graphe 3D interactif des contractants NASA du programme Artemis / SLS, regroupés par composant de fusée, d'après les vrais contrats NASA (NPDV, FY2011-2026). Interactive 3D graph of NASA Artemis / SLS contractors by rocket component.">
+  <meta name="theme-color" content="#0b0e17">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Artemis / SLS — supply chain 3D">
+  <meta property="og:description" content="Qui construit la fusée lunaire de la NASA ? 459 contractants, 45 Md$ de contrats, regroupés par composant — en 3D. / Who builds NASA's Moon rocket? 459 contractors by component, in 3D.">
+  <meta property="og:url" content="https://matteofrecon.github.io/Artemis-SLS/">
+  <meta property="og:image" content="https://matteofrecon.github.io/Artemis-SLS/screenshot.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <script src="https://cdn.jsdelivr.net/npm/3d-force-graph@1.80.3/dist/3d-force-graph.min.js"></script>
   <script type="importmap">
     {
@@ -19,51 +29,79 @@
   <div id="graph"></div>
 
   <aside id="left" class="panel">
-    <h1 data-i18n="title"></h1>
-    <p class="sub" data-i18n="subtitle"></p>
+    <div class="head">
+      <h1 data-i18n="title"></h1>
+      <button type="button" id="lang" class="lang" data-i18n="langSwitch" data-i18n-title="langTitle"></button>
+      <button type="button" id="fold" class="fold" aria-expanded="true" data-i18n-title="fold">▾</button>
+    </div>
 
-    <section>
-      <div class="period">
-        <span data-i18n="period"></span>
-        <strong id="fy-label"></strong>
-      </div>
-      <div class="range2">
-        <input type="range" id="fy0" step="1">
-        <input type="range" id="fy1" step="1">
-      </div>
-      <div class="total"><span data-i18n="periodTotal"></span> <strong id="total"></strong></div>
-      <div class="muted small" id="counts"></div>
-    </section>
+    <div class="body">
+      <p class="sub" data-i18n="subtitle"></p>
 
-    <section>
-      <label class="search">
-        <input type="search" id="search" list="names" autocomplete="off" data-i18n-ph="searchPh">
-        <datalist id="names"></datalist>
-      </label>
-    </section>
+      <section>
+        <div class="period">
+          <span data-i18n="period"></span>
+          <strong id="fy-label"></strong>
+        </div>
+        <div class="range2">
+          <input type="range" id="fy0" step="1" data-i18n-aria="fyStart">
+          <input type="range" id="fy1" step="1" data-i18n-aria="fyEnd">
+        </div>
+        <div class="total"><span data-i18n="periodTotal"></span> <strong id="total"></strong></div>
+        <div class="muted small" id="counts"></div>
+      </section>
 
-    <section>
-      <div class="row-head">
-        <h2 data-i18n="components"></h2>
-        <span>
-          <button type="button" id="all" data-i18n="all"></button>
-          <button type="button" id="none" data-i18n="none"></button>
-        </span>
-      </div>
-      <ul id="comps"></ul>
-    </section>
+      <section>
+        <label class="search">
+          <input type="search" id="search" list="names" autocomplete="off" data-i18n-ph="searchPh" data-i18n-aria="searchPh">
+          <datalist id="names"></datalist>
+        </label>
+      </section>
 
-    <section>
-      <h2 data-i18n="size"></h2>
-      <label class="radio"><input type="radio" name="size" value="amount" checked> <span data-i18n="sizeAmount"></span></label>
-      <label class="radio"><input type="radio" name="size" value="uniform"> <span data-i18n="sizeUniform"></span></label>
-    </section>
+      <section>
+        <div class="row-head">
+          <h2 data-i18n="components"></h2>
+          <span>
+            <button type="button" id="all" data-i18n="all"></button>
+            <button type="button" id="none" data-i18n="none"></button>
+          </span>
+        </div>
+        <ul id="comps"></ul>
+      </section>
 
-    <p class="muted small" data-i18n="warning"></p>
+      <section>
+        <h2 data-i18n="size"></h2>
+        <label class="radio"><input type="radio" name="size" value="amount" checked> <span data-i18n="sizeAmount"></span></label>
+        <label class="radio"><input type="radio" name="size" value="uniform"> <span data-i18n="sizeUniform"></span></label>
+      </section>
+
+      <details id="info">
+        <summary data-i18n="info"></summary>
+        <h2 data-i18n="legend"></h2>
+        <ul class="legend">
+          <li><span class="lg root"></span><span data-i18n="lgRoot"></span></li>
+          <li><span class="lg comp"></span><span data-i18n="lgComp"></span></li>
+          <li><span class="lg ctr"></span><span data-i18n="lgCtr"></span></li>
+          <li><span class="lg link"></span><span data-i18n="lgLink"></span></li>
+        </ul>
+        <p class="small" data-i18n="howto"></p>
+        <h2 data-i18n="sources"></h2>
+        <p class="small">
+          <a href="https://prod.nais.nasa.gov/cgibin/npdv/npdv.cgi" target="_blank" rel="noopener">NASA Procurement Data View (NPDV)</a>
+          <span data-i18n="via"></span>
+          <a href="https://github.com/planetary-society/nasa-contracts" target="_blank" rel="noopener">planetary-society/nasa-contracts</a>
+          (MIT).
+          <span data-i18n="generated"></span> <strong id="gen-date"></strong>.
+        </p>
+        <p class="small"><a href="https://github.com/MatteoFRECON/Artemis-SLS" target="_blank" rel="noopener" data-i18n="code"></a></p>
+      </details>
+
+      <p class="muted small warn" data-i18n="warning"></p>
+    </div>
   </aside>
 
   <aside id="detail" class="panel" hidden>
-    <button type="button" id="close" class="close" aria-label="×">×</button>
+    <button type="button" id="close" class="close" data-i18n-aria="close">×</button>
     <div id="detail-body"></div>
   </aside>
 
